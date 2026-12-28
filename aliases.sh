@@ -198,6 +198,22 @@ xsd() {
     scp "$OCI_HOST:$OCI_DOWNLOADS/$1" "$CB_DOWNLOADS/"
 }
 
+xtfup() {
+    if [[ $# -ne 0 ]]; then
+        echo "xtfup: usage: xtfup"
+        return 2
+    fi
+    _arc_capture overwrite bash "$ARC_ROOT/wrk/tf.sh" up "$OCI_HOST"
+}
+
+xtfdown() {
+    if [[ $# -ne 0 ]]; then
+        echo "xtfdown: usage: xtfdown"
+        return 2
+    fi
+    _arc_capture overwrite bash "$ARC_ROOT/wrk/tf.sh" down "$OCI_HOST"
+}
+
 xls() {
     _arc_runtime_setup || return 1
     ls -lh "$CB_DOWNLOADS"

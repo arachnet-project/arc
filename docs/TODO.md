@@ -1,7 +1,7 @@
 # ARC_FILE: docs/TODO.md
 # arc — development tracker
 # Created: 2026-07-27
-# Updated: 2026-11-01
+# Updated: 2026-12-28
 
 ## Done
 
@@ -55,6 +55,9 @@
 
 ## Pending
 
+- [ ] [Applied] `wrk/tf.sh` with `xtfup` and `xtfdown`: verified move of
+      `~/tf` between a laptop and OCI. Run `wrk/test_tf.sh` on Ubuntu and on
+      the MacBook, then one real `xtfup` and `xtfdown`.
 - [ ] [Agreed] On MacBook, inspect the local `docs/dev_workflow.md` diff.
       Preserve any unique content; once the pushed version contains it,
       restore the local edit, run `xpull`, and verify a clean tree at the

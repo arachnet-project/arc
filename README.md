@@ -8,7 +8,7 @@ transfer, Git operations, and Markdown transformation across multiple machines.
 ## What it is
 
 ARC is a standalone Git repository containing one sourced Bash file,
-`aliases.sh`, and two helper scripts under `wrk/`. It is not tied to a single
+`aliases.sh`, and helper scripts under `wrk/`. It is not tied to a single
 project. Before sourcing it, set `PROJECT_ROOT` to the root of the project being
 managed.
 
@@ -18,7 +18,8 @@ ARC provides:
 - **File-to-buffer commands** that overwrite or append file contents.
 - **Run-and-capture commands** that send output to both the terminal and CB
   while preserving the executed command's exit status.
-- **OCI transfer** through an SCP staging directory.
+- **OCI transfer** through an SCP staging directory, and a verified move of the
+  whole directory `~/tf`.
 - **Deployment** based on the `ARC_FILE:` path marker.
 - **Package extraction** into the local staging directory.
 - **Markdown transformation** through Pandoc.
@@ -47,6 +48,9 @@ arc/
   wrk/
     commit.sh
     pull.sh
+    repo-session-open.sh
+    test_tf.sh
+    tf.sh
 ```
 
 Runtime data lives outside the repository and must not be committed:
@@ -65,6 +69,8 @@ zsh.
 Common requirements are:
 
 - `bash`, `git`, `ssh`, `scp`, `tar`, and `tee`;
+- `sha256sum` or `shasum`, locally and on OCI, for `xtfup` and `xtfdown`;
+- `perl` for these two commands on macOS;
 - `pbcopy` and `pbpaste` on macOS;
 - `xclip` and a graphical clipboard session on Linux;
 - `unzip` for ZIP packages;
@@ -192,6 +198,44 @@ xupkg ARCHIVE   # extract a supported archive into local staging
 
 `xdep` obtains the destination from the file's `ARC_FILE:` marker. See
 [`docs/conventions.md`](docs/conventions.md) for the complete convention.
+
+### Moving `~/tf`
+
+```bash
+xtfup           # move ~/tf from this computer to OCI
+xtfdown         # move ~/tf from OCI to this computer
+```
+
+Run both commands on Ubuntu or macOS, because OCI cannot connect to them. To
+move `~/tf` from one laptop to the other, run `xtfup` on the first and
+`xtfdown` on the second.
+
+- The whole directory is moved, including hidden files and subdirectories. An
+  existing `~/tf` at the destination is never overwritten or merged.
+- The copy is compared with the source by SHA-256 before and after it gets its
+  final name. Then only verified, unchanged files are deleted from the source.
+  Anything else is kept and listed.
+- **Run only one transfer at a time**, on all computers together, and do not
+  change `~/tf` on either computer during a transfer. There is no lock. Most
+  violations are detected and the source is kept. Two cannot be detected: a
+  change between a file's last check and its deletion, and an empty `~/tf`
+  created at the destination in the instant before the rename, which is
+  replaced.
+- File names, content and the owner's execute permission are verified. Other
+  permission bits and times are copied but not compared. Hard links arrive as
+  separate files. Extended attributes, ACLs and macOS tags are not transferred.
+- **`xtfdown` deletes `~/tf` on OCI** after the verification.
+- Links, special files, and file names with control characters or backslashes
+  are refused.
+- SSH must work without typing a password.
+- The output overwrites CB. Do not redirect it into `~/tf`, and leave `~/tf`
+  before running a command.
+
+Exit codes: 0, moved; 1, not moved or result unclear, as the message states;
+2, wrong usage; 3, moved, but the source was not deleted completely.
+
+`bash wrk/test_tf.sh` tests the script against OCI without using the real
+`~/tf` on either computer.
 
 ### Markdown
 

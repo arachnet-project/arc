@@ -28,18 +28,21 @@
       in commit `81a26ae`.
 - [x] [Committed] `.gitignore` retains the ignore rule for
       `wrk/session_plan.md`; `git check-ignore -v --no-index` confirmed it.
+- [x] [Committed] `wrk/tf.sh` v1.2 with `xtfup` and `xtfdown`, and
+      `wrk/test_tf.sh`, in commit `63e671d`. `wrk/test_tf.sh` passed 41 of
+      41 tests against OCI on Ubuntu (Bash 5.1.16) and on the MacBook (Bash
+      5.3.20) on 2026-12-28. One real transfer of disposable files, Ubuntu
+      to OCI to MacBook, passed on the same day.
+- [x] [Tested] MacBook synchronized: on 2026-12-28 it was clean, without
+      stashes, at `3f29f89`, and was fast-forwarded to `63e671d`. The local
+      change to `docs/dev_workflow.md` reported earlier was no longer
+      there; how it was resolved is not recorded.
 
 ## Current status
 
-- [Committed] Ubuntu pushed commit `81a26ae` to `origin/main`. The push
-  output reported a clean working tree afterward.
-- [Tested] Before that push, Ubuntu fetched `origin` and confirmed
-  `HEAD...origin/main` divergence was `0 0`.
-- [Tested] `git diff --check` passed on Ubuntu before the push.
-- [Applied] Obsolete, untracked Ubuntu `wrk/status.sh` was removed; its
-  removal did not produce a Git change.
-- [Pending] The MacBook clone has not yet been confirmed at the pushed
-  commit. Its last reported local change was to `docs/dev_workflow.md`.
+- [Committed] Ubuntu pushed commit `63e671d` to `origin/main` on
+  2026-12-28. The MacBook is at the same commit. Both were clean.
+- OCI does not need a copy of `wrk/tf.sh`. Its `~/arc` was not checked.
 
 ## Pending review
 
@@ -55,13 +58,11 @@
 
 ## Pending
 
-- [ ] [Applied] `wrk/tf.sh` with `xtfup` and `xtfdown`: verified move of
-      `~/tf` between a laptop and OCI. Run `wrk/test_tf.sh` on Ubuntu and on
-      the MacBook, then one real `xtfup` and `xtfdown`.
-- [ ] [Agreed] On MacBook, inspect the local `docs/dev_workflow.md` diff.
-      Preserve any unique content; once the pushed version contains it,
-      restore the local edit, run `xpull`, and verify a clean tree at the
-      latest commit.
+- [ ] [Proposed] SSH from the MacBook to `ara` prints a warning at every
+      connection, because the connection does not use a post-quantum key
+      exchange. Transfers work, but the repeated text is tiring with a screen
+      reader. Decide whether to change the OCI SSH server or to handle the
+      message on the MacBook.
 - [ ] [Proposed] **Define ARC agent supervision principles** — decide what
       agents may inspect, edit, and test when used with ARC's general
       workflow tools; what requires Jan's review; and who controls commits

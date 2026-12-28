@@ -1,7 +1,7 @@
 # ARC_FILE: docs/project-summary.md
 # arc — project summary
 # Created: 2026-07-27
-# Updated: 2026-11-01
+# Updated: 2026-12-28
 
 ## Purpose
 
@@ -15,22 +15,17 @@ OCI server. ARC has its own repository and workflow.
 
 - Remote: `git@github.com:arachnet-project/arc.git`
 - Branch: `main`
-- Latest verified feature/workflow commit: `81a26ae` — `feat: add repo
-  session-opening audit and workflow`
-- The commit was pushed from Ubuntu to `origin/main`. The push output
-  confirmed a clean Ubuntu working tree.
-
-The Ubuntu audit fetched `origin` before the push and reported zero
-local-only and zero upstream-only commits. The earlier MacBook audit
-reported the same base commit and tracked paths, but its working tree had
-a local change to `docs/dev_workflow.md`. The MacBook has not yet been
-confirmed synchronized to `81a26ae`.
+- Latest verified feature commit: `63e671d` — `feat: add verified tf
+  transfer between laptops and OCI`
+- The commit was pushed from Ubuntu to `origin/main` on 2026-12-28. The
+  MacBook was fast-forwarded to it. Both working trees were clean.
 
 ## Repository layout
 
 The tracked project includes `aliases.sh`, `README.md`, the `docs/`
 project-control and user-guidance documents, and `wrk/commit.sh`,
-`wrk/pull.sh`, and `wrk/repo-session-open.sh`.
+`wrk/pull.sh`, `wrk/repo-session-open.sh`, `wrk/tf.sh`, and
+`wrk/test_tf.sh`.
 
 `wrk/session_plan.md` is not used as a shared plan and remains ignored by
 Git. The numbered next-session plan belongs in this summary; actionable
@@ -52,6 +47,9 @@ work remains in `docs/TODO.md`.
 - `wrk/commit.sh` requires a commit message, supports explicit paths, and
   pushes to the configured upstream. `wrk/pull.sh` requires a clean tree
   and uses fast-forward-only pulling.
+- `xtfup` and `xtfdown` run `wrk/tf.sh`, which moves `~/tf` between a laptop
+  and OCI. The copy is verified by SHA-256 before the source is deleted. The
+  limits and exit codes are described in `README.md`.
 
 ## Workflow and document policy
 
@@ -74,29 +72,26 @@ This workflow governs ARC only.
 
 ## Work completed this session
 
-1. Added `wrk/repo-session-open.sh`, a read-only repository audit. It
-   reports machine and repository identity, remotes, working-tree changes,
-   recent local history, top-level files, and optionally tracked paths.
-   It does not fetch or modify the repository. Ubuntu syntax checking and
-   execution with `--tracked-files` passed; a copy was also run on macOS.
-2. Added a formal session-opening procedure to `docs/dev_workflow.md` and
-   clarified the no-primary-machine handoff rule.
-3. Added document creation/update dates and versioning guidance. Stable
-   guidance documents receive versions; living trackers do not.
-4. Restored the `.gitignore` rule for `wrk/session_plan.md`. Ubuntu's
-   `git check-ignore -v --no-index` confirmed the match at `.gitignore`
-   line 4.
-5. Removed the obsolete untracked Ubuntu `wrk/status.sh`; its removal
-   required no Git change.
-6. Updated `docs/TODO.md` and pushed the reviewed work in commit
-   `81a26ae`.
+1. Added `wrk/tf.sh` v1.2 with the commands `xtfup` and `xtfdown`. Claude
+   prepared it from Jan's draft, and GPT reviewed it three times.
+2. Added `wrk/test_tf.sh`, which tests the script against OCI without using
+   the real `~/tf`. All 41 tests passed on Ubuntu and on the MacBook.
+3. Completed one real transfer of disposable files from Ubuntu to OCI and
+   from there to the MacBook. Six files were checked against a checksum list
+   made on Ubuntu. An output file that had been saved into `~/tf` on OCI
+   between the two steps was also moved, as intended.
+4. Synchronized the MacBook with `origin/main`.
+
+Decisions: the destination is refused if `~/tf` exists; only one transfer may
+run at a time; there is no lock; the script always works on `~/tf`.
 
 ## Current status and unresolved history
 
-- Ubuntu was clean after the push of `81a26ae`.
-- The MacBook still needs its local `docs/dev_workflow.md` change
-  reconciled with the pushed version, then `xpull` and a clean-state
-  check.
+- Ubuntu and the MacBook were clean at `63e671d` on 2026-12-28.
+- The local MacBook change to `docs/dev_workflow.md` reported on 2026-11-01
+  was no longer there. How it was resolved is not recorded.
+- SSH from the MacBook to `ara` warns that the connection does not use a
+  post-quantum key exchange. Transfers work. See `docs/TODO.md`.
 - An earlier account described an Ubuntu checkout with expected files
   untracked and Git helper files deleted. Later audits showed the expected
   tracked paths on both machines. The cause of that earlier discrepancy
@@ -106,6 +101,10 @@ This workflow governs ARC only.
 
 ## Known limitations
 
+- `xtfup` and `xtfdown` cannot detect every change made to `~/tf` during a
+  transfer. They do not transfer extended attributes, ACLs or macOS tags.
+- On macOS `wrk/tf.sh` was tested with Bash 5.3.20. Bash 3.2, which macOS
+  provides, was tested only on Linux in Claude's workspace.
 - `xdep` replaces an existing destination without prompting.
 - Linux clipboard commands require `xclip` and an available graphical
   clipboard session.
@@ -118,13 +117,9 @@ This workflow governs ARC only.
 
 ## Next-session plan
 
-1. Complete the MacBook synchronization: preserve and inspect its local
-   workflow diff, confirm the pushed file includes its intended content,
-   restore only the redundant local edit, run `xpull`, and verify the
-   latest commit and clean tree.
-2. Define ARC's agent supervision principles: allowed inspection, scoped
+1. Define ARC's agent supervision principles: allowed inspection, scoped
    edits and tests, review points, and commit/push authority.
-3. Apply the approved metadata scheme to the remaining maintained
+2. Apply the approved metadata scheme to the remaining maintained
    documents, updating dates and adding versions only where appropriate.
-4. Resume iPhone SE setup after the agent workflow work: Working Copy
+3. Resume iPhone SE setup after the agent workflow work: Working Copy
    clone/test, then Blink Shell/SSH setup for Ubuntu and `ara`.

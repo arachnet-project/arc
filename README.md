@@ -211,7 +211,8 @@ move `~/tf` from one laptop to the other, run `xtfup` on the first and
 `xtfdown` on the second.
 
 - The whole directory is moved, including hidden files and subdirectories. An
-  existing `~/tf` at the destination is never overwritten or merged.
+  existing `~/tf` with content at the destination is never overwritten or
+  merged. An empty one is refused too, except in the case described below.
 - The copy is compared with the source by SHA-256 before and after it gets its
   final name. Then only verified, unchanged files are deleted from the source.
   Anything else is kept and listed.
